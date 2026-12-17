@@ -1,0 +1,13 @@
+CREATE TABLE patients(id integer PRIMARY KEY, birth_year integer NOT NULL);
+CREATE TABLE diagnoses(id integer PRIMARY KEY, patient_id integer NOT NULL REFERENCES patients, site text NOT NULL);
+CREATE TABLE linacs(id integer PRIMARY KEY, name text UNIQUE NOT NULL);
+CREATE TABLE courses(id integer PRIMARY KEY, diagnosis_id integer NOT NULL REFERENCES diagnoses, prescribed_gy numeric NOT NULL CHECK(prescribed_gy>0), fractions integer NOT NULL CHECK(fractions>0));
+CREATE TABLE plans(id integer PRIMARY KEY, course_id integer NOT NULL REFERENCES courses, linac_id integer NOT NULL REFERENCES linacs, technique text NOT NULL, ptv_cc numeric NOT NULL CHECK(ptv_cc>0), monitor_units integer NOT NULL CHECK(monitor_units>0), reoptimized boolean NOT NULL);
+CREATE TABLE workflow(plan_id integer PRIMARY KEY REFERENCES plans, simulated_at timestamp NOT NULL, contoured_at timestamp NOT NULL, planning_started_at timestamp NOT NULL, planning_finished_at timestamp NOT NULL, approved_at timestamp NOT NULL, treatment_started_at timestamp NOT NULL, CHECK(simulated_at<=contoured_at AND contoured_at<=planning_started_at AND planning_started_at<=planning_finished_at AND planning_finished_at<=approved_at AND approved_at<=treatment_started_at));
+CREATE TABLE fractions(plan_id integer REFERENCES plans, fraction_no integer CHECK(fraction_no>0), delivered_at timestamp NOT NULL, dose_gy numeric CHECK(dose_gy>0), PRIMARY KEY(plan_id,fraction_no));
+CREATE TABLE dose_metrics(plan_id integer REFERENCES plans, structure text, metric text, value numeric NOT NULL, unit text NOT NULL, PRIMARY KEY(plan_id,structure,metric));
+CREATE TABLE qa_results(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, linac_id integer REFERENCES linacs, measured_on date NOT NULL, test text NOT NULL, value numeric NOT NULL, tolerance numeric NOT NULL CHECK(tolerance>0));
+CREATE TABLE maintenance(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, linac_id integer REFERENCES linacs, started_at timestamp NOT NULL, downtime_hours numeric CHECK(downtime_hours>0), reason text NOT NULL);
+CREATE TABLE patient_qa(plan_id integer PRIMARY KEY REFERENCES plans, gamma_pass_pct numeric CHECK(gamma_pass_pct BETWEEN 0 AND 100));
+CREATE INDEX plans_course_idx ON plans(course_id);
+CREATE INDEX qa_time_idx ON qa_results(linac_id,measured_on);

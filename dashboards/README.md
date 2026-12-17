@@ -1,0 +1,2 @@
+# Power BI setup
+Connect using PostgreSQL connector to localhost:5434, database radiotherapy. Import workflow_analytics, qa_analytics, dosimetry_analytics and maintenance. Create pages for workflow (median planning hours by technique, monthly counts), dosimetry (D95 by site and technique, filter %Rx), QA (daily output deviation by machine, outside tolerance counts), maintenance (monthly downtime hours). Do not interpret downtime as availability without scheduled operating hours. No PBIX is included.
